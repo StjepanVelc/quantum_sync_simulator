@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    
+    {
+      "name": "Pokreni qubit.py automatski",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/qubit.py",
+      "console": "integratedTerminal"
+    }
+  ]
+}
