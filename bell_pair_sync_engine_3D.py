@@ -56,8 +56,8 @@ def draw_bloch(ax):
 
 # ------------------- GLAVNI PRIKAZ -------------------
 def combined_quantum_dashboard(shared, stop_flag):
-    fig = plt.figure(figsize=(10, 8))
-    gs = fig.add_gridspec(2, 2, height_ratios=[2, 1])
+    fig = plt.figure(figsize=(10, 9))
+    gs = fig.add_gridspec(4, 2, height_ratios=[2, 1, 0.3, 0.4])
 
     # Bloch kugle
     axA = fig.add_subplot(gs[0, 0], projection='3d')
@@ -78,10 +78,24 @@ def combined_quantum_dashboard(shared, stop_flag):
     axP.set_ylabel("P(|1⟩)")
     axP.set_ylim(0, 1)
     axP.grid(True)
-    dataA, dataB = [], []
+    dataA, dataB, corr_data = [], [], []
     lineA, = axP.plot([], [], 'b-', label='Qubit A')
     lineB, = axP.plot([], [], 'r--', label='Qubit B')
     axP.legend()
+
+    # Dno - prikaz kvantne spregnutosti
+    axC = fig.add_subplot(gs[2, :])
+    axC.axis('off')
+    text_corr = axC.text(0.5, 0.5, "🧩 Entanglement Strength: 0.000",
+                         ha='center', va='center', fontsize=13, fontweight='bold')
+
+    # Heatmap spregnutosti
+    axH = fig.add_subplot(gs[3, :])
+    heat_data = np.zeros((1, 200))
+    img = axH.imshow(heat_data, aspect='auto', cmap='plasma', vmin=0, vmax=1)
+    axH.set_title("Entanglement Heatmap")
+    axH.set_yticks([])
+    axH.set_xticks([])
 
     def update(frame):
         if "A" in shared and "B" in shared:
@@ -103,7 +117,16 @@ def combined_quantum_dashboard(shared, stop_flag):
             lineB.set_data(np.arange(len(dataB)), dataB)
             axP.set_xlim(0, max(50, len(dataA)))
 
-        return pointA, pointB, lineA, lineB
+            # 🔹 Spregnutost
+            corr = np.abs(np.vdot(psiA, psiB))
+            corr_data.append(corr)
+            if len(corr_data) > 200:
+                corr_data.pop(0)
+            heat_data[0, :len(corr_data)] = corr_data
+            img.set_data(heat_data)
+            text_corr.set_text(f"🧩 Entanglement Strength: {corr:.3f}")
+
+        return pointA, pointB, lineA, lineB, text_corr, img
 
     ani = animation.FuncAnimation(fig, update, interval=80)
     plt.tight_layout()
@@ -124,4 +147,4 @@ if __name__ == "__main__":
 
     stop_flag.value = True
     pA.join(); pB.join()
-    print("Kraj simulacije.")   
+    print("🔚 Simulacija završena.")
