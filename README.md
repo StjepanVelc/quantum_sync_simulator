@@ -43,3 +43,5 @@ Knowledge shared is knowledge squared.
 
 Created by **[Stjepan Velc](https://github.com/StjepanVelc)**  
 Learning Python • Quantum mechanics • Applied logic
+
+ovo je promjena
